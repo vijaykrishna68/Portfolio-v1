@@ -36,8 +36,8 @@ export function ToolCell({ glyph, label, size = 96, caption, lit: litProp = fals
   const canLift = !noHover && !reduced;
 
   const glyphStyle = {
-    "--glyph-lit": lit ? "var(--lit)" : "var(--hairline)",
-    "--glyph-bg": "var(--panel)",
+    // Transparent looks the same as the sprite's unset (unlit) state and lets the fill transition.
+    "--glyph-lit": lit ? "var(--lit)" : "transparent",
     width: size,
     height: size,
     strokeWidth: glyphStrokeWidth(size),

@@ -107,6 +107,12 @@
   --nav-glass-saturate: var(--glass-saturate);
   --glass-solid: var(--panel); /* opaque fallback for the tool-wall labels */
 
+  /* ---- Glyph sprite parts: blue, coral, mint and the ground cut-outs. --glyph-lit is set per cell. ---- */
+  --glyph-c1: var(--accent);
+  --glyph-c2: var(--tension);
+  --glyph-c3: var(--mint);
+  --glyph-bg: var(--ground);
+
   /* ---- Semantic aliases used by existing components ---- */
   --background: var(--ground);
   --foreground: var(--ink);
