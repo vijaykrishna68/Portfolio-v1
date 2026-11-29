@@ -4,10 +4,8 @@ import { useEffect, useId, useRef, useState } from "react";
  * Hero right column: the brand-sheet cover composition inside a frame.
  * Frame: 1.5px `line` border, 2px radius, clips everything inside it. Inside:
  * a dot grid (1.75px circles, 24px pitch, ink-muted at 28%, 42% in dark where 28% vanishes), one filled accent
- * slab carrying the VK mark in on-accent, one small filled tension block (no
- * text) offset down the diagonal, and the single lit sun, cut by the frame's
- * bottom-right corner. Flat fills, no gradients, no shadows. Verdigris and rust
- * are fills only, never text.
+ * slab carrying the VK mark in on-accent and one small filled tension block (no
+ * text) offset down the diagonal. Flat fills, no gradients, no shadows.
  */
 const R = 2; // --radius-slab
 const VIEW = 480;
@@ -63,9 +61,6 @@ export function HeroComposition({ className = "" }: { className?: string }) {
 
         {/* Small tension block, no text, offset along the diagonal */}
         <rect x="312" y="312" width="96" height="96" rx={R} className="fill-tension" />
-
-        {/* The single lit sun, cut by the frame's bottom-right corner */}
-        <circle data-hero-sun cx={VIEW} cy={VIEW} r="64" className="fill-lit" />
       </svg>
     </div>
   );

@@ -56,7 +56,7 @@ export function Hero() {
           <HeroComposition className="mt-12 md:hidden" />
         </Reveal>
 
-        {/* Right column: one accent slab with the VK mark, one tension block, one lit sun */}
+        {/* Right column: the VK mark and one tension block in a frame */}
         <Reveal delay={200} className="hidden md:block md:col-span-5">
           <HeroComposition className="ml-auto" />
         </Reveal>

@@ -21,9 +21,9 @@ type ToolCellProps = {
 
 /**
  * One tool on the wall: glyph from the sprite, a glass mono label, and the one
- * lit gold part. Lit state comes from ToolWallProvider (one lit at a time).
+ * lit yellow part. Lit state comes from ToolWallProvider (one lit at a time).
  * Hover lifts the cell 8px (280ms, settle 360ms) only where hover exists and
- * motion is allowed; the gold fill takes 240ms (see symbol .hi in theme.css).
+ * motion is allowed; the yellow fill takes 240ms (see symbol .hi in theme.css).
  */
 export function ToolCell({ glyph, label, size = 96, caption, lit: litProp = false, className = "" }: ToolCellProps) {
   const wall = useToolWall();

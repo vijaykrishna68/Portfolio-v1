@@ -16,7 +16,7 @@ type ToolWallContextValue = {
   litId: GlyphId | null;
   /** The last cell chosen (automatically or by the user), even while the light is suppressed. */
   chosenId: GlyphId | null;
-  /** True while the light is switched off so it cannot share the screen with the Hero sun. */
+  /** True while the light is switched off so it cannot share the screen with the Hero composition. */
   suppressed: boolean;
   light: (id: GlyphId) => void;
   setSuppressed: (v: boolean) => void;
@@ -35,25 +35,22 @@ export type AutoLightState = {
   hero: number;
   /** True once the automatic light has fired (or the user lit something first). */
   done: boolean;
-  /** True while the light is faded out because the Hero sun is on screen. */
+  /** True while the light is faded out because the Hero composition is on screen. */
   suppressed: boolean;
 };
 
 const AUTO_LIGHT_WALL_MIN = 0.6; // wall at least 60% in view
-const AUTO_LIGHT_HERO_MAX = 0.2; // relight when the Hero composition is under 20% in view (and its sun is off screen)
+const AUTO_LIGHT_HERO_MAX = 0.2; // relight when the Hero composition is under 20% in view
 const AUTO_LIGHT_HERO_HIDE = 0.5; // fade the light out when the Hero composition is over 50% in view
 
 /**
- * Keeps one gold part on screen at a time.
+ * Keeps one yellow part on screen at a time.
  *  - Nothing is lit at load. A1 lights once, when the wall is at least 60% in
  *    view and the Hero composition is under 20% in view.
- *  - When a [data-hero-composition] is over 50% in view, or its sun
- *    ([data-hero-sun]) is visible at all, the lit cell fades out (240ms, none
- *    under reduced motion; symbol .hi in theme.css). The last-chosen cell
- *    relights once the Hero is under 20% in view and its sun is off screen.
+ *  - When a [data-hero-composition] is over 50% in view, the lit cell fades
+ *    out (240ms, none under reduced motion; symbol .hi in theme.css). The
+ *    last-chosen cell relights once the Hero is under 20% in view.
  *  - Otherwise the light only moves on hover, focus or tap.
- * The sun guard goes beyond the 50% threshold on purpose: scrolling up, the sun
- * (bottom of the composition) appears long before the composition is 20% visible.
  */
 export function useAutoLight(glyph: GlyphId): AutoLightState & { wallRef: (el: HTMLElement | null) => void } {
   // Callback ref held in state: Reveal swaps its wrapper element when reduced motion is detected,
@@ -70,14 +67,12 @@ export function useAutoLight(glyph: GlyphId): AutoLightState & { wallRef: (el: H
     if (!el) return;
     let wallRatio = 0;
     const heroRatios = new Map<Element, number>();
-    const sunSeen = new Set<Element>();
 
     const evaluate = () => {
       const hero = Math.max(0, ...heroRatios.values());
-      const sun = sunSeen.size > 0;
       const api = wallApi.current;
       if (api) {
-        if (hero > AUTO_LIGHT_HERO_HIDE || sun) {
+        if (hero > AUTO_LIGHT_HERO_HIDE) {
           api.setSuppressed(true);
         } else if (hero < AUTO_LIGHT_HERO_MAX) {
           api.setSuppressed(false);
@@ -117,20 +112,9 @@ export function useAutoLight(glyph: GlyphId): AutoLightState & { wallRef: (el: H
       heroIO.observe(h);
     });
 
-    const sunIO = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) (e.isIntersecting ? sunSeen.add(e.target) : sunSeen.delete(e.target));
-        evaluate();
-      },
-      // 80px margin: the light is already off before the first sliver of sun can show.
-      { threshold: [0], rootMargin: "80px 0px 80px 0px" },
-    );
-    document.querySelectorAll("[data-hero-sun]").forEach((s) => sunIO.observe(s));
-
     return () => {
       wallIO.disconnect();
       heroIO.disconnect();
-      sunIO.disconnect();
     };
   }, [wallEl, glyph]);
 
