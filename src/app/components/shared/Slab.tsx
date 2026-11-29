@@ -16,7 +16,7 @@ type SlabProps = HTMLAttributes<HTMLElement> & {
 
 const VARIANTS: Record<SlabVariant, { surface: string; labelTone: string }> = {
   panel: { surface: "bg-panel text-ink border-line", labelTone: "" },
-  stone: { surface: "bg-stone text-ink border-line", labelTone: "" },
+  stone: { surface: "bg-stone text-ink border-line", labelTone: "!text-ink" },
   mist: { surface: "bg-mist text-ink border-line", labelTone: "" },
   slab: { surface: "bg-slab text-on-slab border-slab", labelTone: "!text-on-slab" },
   accent: { surface: "bg-accent text-on-accent border-accent", labelTone: "!text-on-accent" },
@@ -24,7 +24,7 @@ const VARIANTS: Record<SlabVariant, { surface: string; labelTone: string }> = {
 
 /**
  * Hard-edged block: 2px radius, 1.5px border, no shadow. The consumer provides
- * the content and the grid it sits on. Never put a second lit (gold) part in one.
+ * the content and the grid it sits on. Never put a second lit (yellow) part in one.
  */
 export function Slab({ as: Tag = "div", variant = "panel", label, padded = true, className = "", children, ...rest }: SlabProps) {
   const v = VARIANTS[variant];

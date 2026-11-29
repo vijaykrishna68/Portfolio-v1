@@ -23,14 +23,16 @@ type FigureProps = {
 /** A real before/after metric: Doto 900 digits, mono label, one factual sentence. */
 export function Figure({ value, unit, label, caption, size = 64, variant = "panel", className = "" }: FigureProps) {
   const px = Math.min(92, Math.max(40, size));
+  // ink-muted passes on panel but not on stone in light; other surfaces use their own text colour.
+  const quiet = variant === "panel" ? "" : "!text-current";
   return (
     <Slab variant={variant} className={className}>
-      <div className="font-figure font-black text-ink leading-none" style={{ fontSize: px }}>
+      <div className="font-figure font-black leading-none" style={{ fontSize: px }}>
         <span>{value}</span>
         {unit ? <span className="ml-1">{unit}</span> : null}
       </div>
-      <Label className="block mt-3">{label}</Label>
-      <p className="mt-3 text-ink-muted">{caption}</p>
+      <Label className={`block mt-3 ${quiet}`}>{label}</Label>
+      <p className={`mt-3 ${variant === "panel" ? "text-ink-muted" : ""}`}>{caption}</p>
     </Slab>
   );
 }
