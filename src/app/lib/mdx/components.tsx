@@ -4,7 +4,7 @@ import type { ComponentPropsWithoutRef } from "react";
  * Styles for rendered MDX bodies (Earned Light tokens). The detail pages wrap the
  * body in a 62ch measure. Sub-heads are Hanken Grotesk 600 in sentence case, not
  * display type, so a heading that is a full sentence never sets in Anybody.
- * Verdigris is used for links only (text on ground, 4.5:1 or better); code and
+ * Accent (blue) is used for links only (text on ground, 4.5:1 or better); code and
  * blockquotes use ink so nothing falls below the contrast floor.
  */
 export const MDX_COMPONENTS = {
