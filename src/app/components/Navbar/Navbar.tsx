@@ -5,6 +5,7 @@ import { Moon, Sun } from "lucide-react";
 import { ButtonLink } from "../shared/Button";
 import { NAV_LINKS, NAV_SCROLL_THRESHOLD, THEME_MODES } from "../../lib/constants";
 import { Container } from "../shared/Container";
+import { Mark } from "../shared/Mark";
 import { GlassNav } from "../shared/GlassNav";
 import type { ThemeMode } from "../../types/portfolio";
 import { INTERACTION } from "../../lib/interaction";
@@ -50,12 +51,8 @@ export function Navbar({ theme, toggleTheme }: NavbarProps) {
     <GlassNav glass={scrolled} navRef={navRef}>
       <Container>
         <div className="h-[58px] flex items-center justify-between">
-          <Link
-            to="/"
-            data-nav-item
-            className="text-xl text-foreground hover:opacity-60 transition-opacity leading-none select-none font-display"
-          >
-            VK
+          <Link to="/" aria-label="Vijay Krishna, home" className="inline-flex rounded-slab select-none">
+            <Mark size={32} />
           </Link>
 
           <div className="hidden md:flex items-center gap-8">

@@ -1,13 +1,17 @@
 import { useEffect, useId, useRef, useState } from "react";
 
+import markUrl from "../../../assets/monogram/vk-mark-square.svg";
+
 /**
  * Hero right column: the brand-sheet cover composition inside a frame.
  * Frame: 1.5px `line` border, 2px radius, clips everything inside it. Inside:
- * a dot grid (1.75px circles, 24px pitch, ink-muted at 28%, 42% in dark where 28% vanishes), one filled accent
- * slab carrying the VK mark in on-accent and one small filled tension block (no
- * text) offset down the diagonal. Flat fills, no gradients, no shadows.
+ * a dot grid (1.75px circles, 24px pitch, ink-muted at 28%, 42% in dark where 28% vanishes), the VK
+ * monogram and one small filled tension block (no text) offset down the
+ * diagonal. Flat fills, no gradients, no shadows. The monogram is fixed
+ * artwork; its yellow key is the view's one lit part.
  */
 const R = 2; // --radius-slab
+const MARK = 264; // monogram edge; its bottom-right corner meets the tension block
 const VIEW = 480;
 const DOT_DIAMETER = 1.75; // px, kept constant at any rendered size
 
@@ -48,16 +52,8 @@ export function HeroComposition({ className = "" }: { className?: string }) {
         {/* Dot grid fills the whole frame */}
         <rect width={VIEW} height={VIEW} fill={`url(#${patternId})`} />
 
-        {/* The one accent slab, carrying the mark */}
-        <rect x="72" y="48" width="264" height="288" rx={R} className="fill-accent" />
-        <text
-          x="96"
-          y="312"
-          className="fill-on-accent font-display"
-          style={{ fontSize: 208, fontWeight: 900, letterSpacing: "-0.01em", ["--display-wdth" as string]: 62 }}
-        >
-          VK
-        </text>
+        {/* The monogram */}
+        <image href={markUrl} x="72" y="48" width={MARK} height={MARK} />
 
         {/* Small tension block, no text, offset along the diagonal */}
         <rect x="312" y="312" width="96" height="96" rx={R} className="fill-tension" />

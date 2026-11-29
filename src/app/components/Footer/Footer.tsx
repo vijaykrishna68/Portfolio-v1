@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 
 import { Container } from "../shared/Container";
 import { Label } from "../shared/Label";
+import { Mark } from "../shared/Mark";
 import { Reveal } from "../shared/Reveal";
 import { CONTACT_EMAIL, SOCIAL_LINKS } from "../../content/site";
 import { INTERACTION } from "../../lib/interaction";
@@ -28,6 +29,7 @@ export function Footer() {
           </div>
 
           <div className="md:text-right">
+            <Mark size={48} alt="VK monogram" className="mb-8 md:ml-auto" />
             <div className="flex flex-wrap items-center gap-x-6 gap-y-4 md:justify-end">
               {SOCIAL_LINKS.map(({ icon: Icon, label, href }) => (
                 <a
