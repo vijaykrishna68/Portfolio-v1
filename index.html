@@ -6,15 +6,13 @@
 
     <!--
       Theme bootstrap — runs synchronously before any CSS or content is painted.
-      Priority: localStorage("theme") → prefers-color-scheme → light.
+      Light is the default; dark applies only once the visitor has chosen it.
       The key "theme" must match THEME_STORAGE_KEY in src/app/lib/constants.ts.
     -->
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem("theme");
-          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          if (saved === "dark" || (!saved && prefersDark)) {
+          if (localStorage.getItem("theme") === "dark") {
             document.documentElement.classList.add("dark");
           }
         } catch (e) {}

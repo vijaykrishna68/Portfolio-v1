@@ -9,13 +9,11 @@ import type { ThemeMode } from "../../types/portfolio";
 /**
  * Read the resolved theme synchronously so the first React render
  * matches what the inline <head> script already painted on the page.
- * Priority: localStorage → prefers-color-scheme → light
+ * Light is the default and primary theme; dark only when the visitor chose it.
  */
 function resolveInitialTheme(): ThemeMode {
   try {
-    const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === THEME_MODES.DARK || saved === THEME_MODES.LIGHT) return saved;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
+    return localStorage.getItem(THEME_STORAGE_KEY) === THEME_MODES.DARK
       ? THEME_MODES.DARK
       : THEME_MODES.LIGHT;
   } catch {
@@ -25,7 +23,7 @@ function resolveInitialTheme(): ThemeMode {
 
 export function Layout() {
   // Lazy initialiser: runs once synchronously on first render.
-  // Reading from the same sources as the blocking script ensures
+  // Reading from the same source as the blocking script ensures
   // React's initial state never disagrees with the painted page.
   const [theme, setTheme] = useState<ThemeMode>(resolveInitialTheme);
 
