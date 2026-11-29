@@ -105,6 +105,7 @@
   --nav-glass-fill: var(--glass-fill); /* base step; useAdaptiveNav raises it to 55/66/77% only when needed */
   --nav-glass-blur: var(--glass-blur);
   --nav-glass-saturate: var(--glass-saturate);
+  --nav-theme-ink: var(--ink); /* the theme's ink, still reachable inside a nav item that overrides --ink */
   --glass-solid: var(--panel); /* opaque fallback for the tool-wall labels */
 
   /* ---- Glyph sprite parts: blue, coral, mint and the ground cut-outs. --glyph-lit is set per cell. ---- */
@@ -349,10 +350,11 @@
 
 @layer components {
   /* Clear glass nav (Earned Light 3): the theme ground colour at 40% (adaptive: 55/66/77% when needed) with an
-     18px blur, a 1px edge and an inner highlight. No dark tint. Text colour is
-     set per item by useAdaptiveNav (dark ink or bone, by what sits beneath).
-     Without backdrop-filter, or with prefers-reduced-transparency, it falls
-     back to solid ground and plain theme text. */
+     18px blur, a 1px edge and an inner highlight. No dark tint. Items use the
+     theme tokens; useAdaptiveNav names another token per item (data-nav-ink)
+     only over surfaces where those fall under 4.5:1. Without backdrop-filter, or
+     with prefers-reduced-transparency, it falls back to solid ground and plain
+     theme text. */
   .glass-nav {
     background: var(--nav-glass-fill);
     transition: background-color 200ms ease-out, border-color 200ms ease-out;
@@ -361,6 +363,24 @@
     border-bottom: 1px solid var(--glass-edge);
     box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-ink) 18%, transparent);
   }
+
+  /* One token for the whole item: text, underline, border and focus ring. */
+  [data-nav-item][data-nav-ink] {
+    --foreground: var(--nav-text);
+    --ink: var(--nav-text);
+    --ink-muted: var(--nav-text);
+    --muted-foreground: var(--nav-text);
+    --line: var(--nav-text);
+    --border: var(--nav-text);
+    --accent: var(--nav-text);
+    --ring: var(--nav-text);
+  }
+  [data-nav-ink="ink"] { --nav-text: var(--nav-theme-ink); }
+  [data-nav-ink="on-accent"] { --nav-text: var(--on-accent); }
+  [data-nav-ink="on-tension"] { --nav-text: var(--on-tension); }
+  [data-nav-ink="on-mint"] { --nav-text: var(--on-mint); }
+  [data-nav-ink="on-lit"] { --nav-text: var(--on-lit); }
+  [data-nav-ink="on-slab"] { --nav-text: var(--on-slab); }
 
   /* Smooth the adaptive colour change (200ms); none under reduced motion. */
   .glass-nav [data-nav-item],
@@ -432,7 +452,7 @@
 
   /* Tool-wall glyph: the lit part fills in 240ms. */
   symbol .hi {
-    transition: fill 240ms ease-in-out;
+    transition: fill var(--glyph-fill-ms, 240ms) ease-in-out;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -447,4 +467,17 @@
     background: linear-gradient(to top, var(--scrim) 0%, var(--scrim) 45%, transparent 100%);
   }
 
+}
+
+/* Theme change (Layout.tsx): everything swaps in one frame. Unlayered so it wins
+   over transition utilities. --glyph-fill-ms reaches inside the sprite's <use>. */
+.theme-switching {
+  --glyph-fill-ms: 0ms;
+}
+
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }

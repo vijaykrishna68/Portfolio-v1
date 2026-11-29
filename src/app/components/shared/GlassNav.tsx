@@ -2,8 +2,8 @@ import type { HTMLAttributes, RefObject } from "react";
 
 type GlassNavProps = HTMLAttributes<HTMLElement> & {
   /**
-   * true: clear glass (ground at 40%, rising to 55/66/77% only as needed; 18px blur, 1px edge). Text colour adapts per
-   * item to what is beneath (useAdaptiveNav). false: fully transparent.
+   * true: clear glass (ground at 40%, rising to 55/66/77% only as needed; 18px blur, 1px edge). Text keeps the theme
+   * tokens and switches per item to ink or an on- token only where contrast needs it (useAdaptiveNav). false: fully transparent.
    * Glass falls back to solid ground when backdrop-filter is unsupported or
    * prefers-reduced-transparency is set (see .glass-nav in theme.css).
    */

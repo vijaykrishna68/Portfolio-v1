@@ -3,12 +3,17 @@ import type { RefObject } from "react";
 
 /**
  * Adaptive nav text. For every element marked `data-nav-item` inside the nav we
- * look at what sits beneath its centre, work out the effective background
- * luminance, and give the item dark ink or bone, whichever contrasts more. The
- * glass fill is adaptive: the theme ground colour at 40%, rising through
- * 55%, 66% and 77% only as far as needed for every item to reach 4.5:1
- * (link text is 78% strength, so the weaker muted ratio is what must pass). Runs on scroll,
- * resize, load, image load and theme change, throttled with requestAnimationFrame.
+ * look at what sits beneath its centre and decide which colour token the item
+ * should use. Over a quiet surface it keeps its own theme tokens (ink-muted,
+ * accent for the current page). Where those drop under 4.5:1, for instance over
+ * a splash colour, it switches as a whole to `ink` or to that surface's `on-`
+ * token. Only the token name is set here (`data-nav-ink`, see theme.css), never
+ * a colour value, so a theme change recolours the text in the same frame.
+ *
+ * The glass fill is adaptive: the theme's glass-fill (ground at 40%), rising
+ * through 55%, 66% and 77% only as far as needed for every item to reach 4.5:1.
+ * Runs on scroll, resize, load and image load (throttled with
+ * requestAnimationFrame) and synchronously on theme change, before paint.
  *
  * Backdrop detection, top layer first (document.elementsFromPoint, ignoring the nav):
  *   1. an explicit `data-surface="dark|light"` on any element wins;
@@ -21,13 +26,22 @@ import type { RefObject } from "react";
 
 type Rgb = [number, number, number];
 
-const DARK_TEXT: Rgb = [32, 39, 42]; // #20272A
-const LIGHT_TEXT: Rgb = [233, 230, 218]; // #E9E6DA
-/** Fill steps (share of the theme ground colour in the glass). The bar uses the lowest step at which every item reaches MIN_CONTRAST. */
+/** Fill steps (share of the theme ground colour in the glass). The first is the glass-fill token. */
 const FILL_STEPS = [0.4, 0.55, 0.66, 0.77] as const;
 const MIN_CONTRAST = 4.5;
 const DROP_MARGIN = 1.08; // hysteresis: only step down when the lower step clears 4.5 by 8%
-const MUTED_ALPHA = 0.78;
+
+/** Filled surfaces that have their own text colour. Anything else pairs with on-slab, the inverse of ink. */
+const SPLASHES = ["accent", "tension", "mint", "lit", "slab"] as const;
+const TOKEN_NAMES = [
+  "ground", "ink", "ink-muted", "accent", "tension", "mint", "lit", "slab",
+  "on-accent", "on-tension", "on-mint", "on-lit", "on-slab", "glass-ink",
+] as const;
+
+type Tokens = Record<(typeof TOKEN_NAMES)[number], Rgb>;
+type Override = "ink" | `on-${(typeof SPLASHES)[number]}`;
+/** "theme": the item's own tokens. Otherwise the whole item takes one token. */
+type Choice = "theme" | Override;
 
 function lin(c: number) {
   const s = c / 255;
@@ -44,7 +58,18 @@ function contrast(a: Rgb, b: Rgb) {
 function mix(top: Rgb, bottom: Rgb, a: number): Rgb {
   return [top[0] * a + bottom[0] * (1 - a), top[1] * a + bottom[1] * (1 - a), top[2] * a + bottom[2] * (1 - a)];
 }
-const css = (c: Rgb) => `rgb(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])})`;
+const sameColour = (a: Rgb, b: Rgb) => a.every((v, i) => Math.abs(v - b[i]) <= 4);
+
+/** The current theme's token values, read from <html>. */
+function readTokens(): Tokens {
+  const style = getComputedStyle(document.documentElement);
+  return Object.fromEntries(
+    TOKEN_NAMES.map((name) => {
+      const c = parseColor(style.getPropertyValue(`--${name}`));
+      return [name, c ? [c[0], c[1], c[2]] : [0, 0, 0]];
+    }),
+  ) as Tokens;
+}
 
 /** Parse rgb()/rgba()/color(srgb ...) / #hex into [r,g,b,a]. */
 function parseColor(raw: string): [number, number, number, number] | null {
@@ -130,7 +155,7 @@ function sampleImage(img: HTMLImageElement, x: number, y: number): Rgb | null {
 }
 
 /** Effective backdrop colour beneath a point, ignoring the nav itself. */
-function backdropAt(x: number, y: number, nav: HTMLElement, fallback: Rgb): Rgb {
+function backdropAt(x: number, y: number, nav: HTMLElement, tokens: Tokens): Rgb {
   const stack = document.elementsFromPoint(x, y).filter((el) => !nav.contains(el));
   const translucent: Array<[Rgb, number]> = [];
   let base: Rgb | null = null;
@@ -138,11 +163,11 @@ function backdropAt(x: number, y: number, nav: HTMLElement, fallback: Rgb): Rgb 
   for (const el of stack) {
     const surface = (el as HTMLElement).dataset?.surface;
     if (surface === "dark") {
-      base = DARK_TEXT;
+      base = tokens["on-lit"]; // near-black in both themes
       break;
     }
     if (surface === "light") {
-      base = LIGHT_TEXT;
+      base = tokens["glass-ink"]; // off-white in both themes
       break;
     }
     if (el instanceof HTMLImageElement) {
@@ -179,29 +204,12 @@ function backdropAt(x: number, y: number, nav: HTMLElement, fallback: Rgb): Rgb 
     }
   }
 
-  let out: Rgb = base ?? fallback;
+  let out: Rgb = base ?? tokens.ground;
   for (let i = translucent.length - 1; i >= 0; i--) out = mix(translucent[i][0], out, translucent[i][1]);
   return out;
 }
 
-const VARS = ["--foreground", "--ink", "--ink-muted", "--muted-foreground", "--line", "--border", "--accent", "--ring"] as const;
-
-function paint(item: HTMLElement, fg: Rgb) {
-  const strong = css(fg);
-  const muted = `color-mix(in srgb, ${strong} ${MUTED_ALPHA * 100}%, transparent)`;
-  item.style.setProperty("--foreground", strong);
-  item.style.setProperty("--ink", strong);
-  item.style.setProperty("--ink-muted", muted);
-  item.style.setProperty("--muted-foreground", muted);
-  item.style.setProperty("--line", strong);
-  item.style.setProperty("--border", muted);
-  item.style.setProperty("--accent", strong);
-  item.style.setProperty("--ring", strong);
-  item.dataset.navInk = fg === LIGHT_TEXT ? "light" : "dark";
-}
-
 function clear(item: HTMLElement) {
-  for (const v of VARS) item.style.removeProperty(v);
   delete item.dataset.navInk;
   delete item.dataset.navContrast;
 }
@@ -209,6 +217,34 @@ function clear(item: HTMLElement) {
 function glassIsSolid() {
   const noBackdrop = !(CSS.supports("backdrop-filter", "blur(1px)") || CSS.supports("-webkit-backdrop-filter", "blur(1px)"));
   return noBackdrop || window.matchMedia("(prefers-reduced-transparency: reduce)").matches;
+}
+
+/**
+ * Which colour one item should use over one effective background, and the
+ * contrast it gets. `previous` keeps the choice stable while scrolling.
+ */
+function choose(tokens: Tokens, behind: Rgb, effective: Rgb, current: boolean, previous?: Choice) {
+  // Resting link text is ink-muted; the current page's link is accent.
+  const theme = contrast(current ? tokens.accent : tokens["ink-muted"], effective);
+  const themeNeeds = previous && previous !== "theme" ? MIN_CONTRAST * DROP_MARGIN : MIN_CONTRAST;
+  if (theme >= themeNeeds) return { choice: "theme" as Choice, ratio: theme };
+
+  const splash = SPLASHES.find((name) => sameColour(behind, tokens[name])) ?? "slab";
+  const on: Override = `on-${splash}`;
+  const inkRatio = contrast(tokens.ink, effective);
+  const onRatio = contrast(tokens[on], effective);
+  let choice: Override = inkRatio >= onRatio ? "ink" : on;
+  let ratio = Math.max(inkRatio, onRatio);
+
+  // Keep the previous override unless the other colour wins by a clear margin.
+  if (previous === "ink" || previous === on) {
+    const prevRatio = previous === "ink" ? inkRatio : onRatio;
+    if (prevRatio >= MIN_CONTRAST && ratio < prevRatio * 1.15) {
+      choice = previous as Override;
+      ratio = prevRatio;
+    }
+  }
+  return { choice: choice as Choice, ratio };
 }
 
 /**
@@ -231,38 +267,30 @@ export function useAdaptiveNav(navRef: RefObject<HTMLElement | null>, glass: boo
 
     let frame = 0;
     let stepIndex = 0;
-    const lastInk = new WeakMap<HTMLElement, Rgb>();
-
-    // Contrast of the item's text over the effective background, for a given fill share.
-    const evaluate = (ground: Rgb, behind: Rgb, share: number) => {
-      const effective = glass ? mix(ground, behind, share) : behind;
-      const cDark = contrast(DARK_TEXT, effective);
-      const cLight = contrast(LIGHT_TEXT, effective);
-      const fg = cDark >= cLight ? DARK_TEXT : LIGHT_TEXT;
-      const strong = Math.max(cDark, cLight);
-      const muted = contrast(mix(fg, effective, MUTED_ALPHA), effective);
-      return { fg, strong, muted, cDark, cLight };
-    };
+    let last = new WeakMap<HTMLElement, Choice>();
 
     const run = () => {
       frame = 0;
-      const root = getComputedStyle(document.documentElement);
-      const groundParsed = parseColor(root.getPropertyValue("--ground"));
-      const ground: Rgb = groundParsed ? [groundParsed[0], groundParsed[1], groundParsed[2]] : LIGHT_TEXT;
+      const tokens = readTokens();
 
-      const measured: Array<{ item: HTMLElement; behind: Rgb }> = [];
+      const measured: Array<{ item: HTMLElement; behind: Rgb; current: boolean }> = [];
       for (const item of items()) {
         const r = item.getBoundingClientRect();
         if (r.width === 0) continue;
-        measured.push({ item, behind: backdropAt(r.left + r.width / 2, r.top + r.height / 2, nav, ground) });
+        measured.push({
+          item,
+          behind: backdropAt(r.left + r.width / 2, r.top + r.height / 2, nav, tokens),
+          current: item.getAttribute("aria-current") === "page",
+        });
       }
 
-      // Lowest step at which every item reaches MIN_CONTRAST (weaker of strong/muted text).
+      const effectiveAt = (behind: Rgb, i: number) => (glass ? mix(tokens.ground, behind, FILL_STEPS[i]) : behind);
+
+      // Lowest step at which every item reaches MIN_CONTRAST with one of its allowed colours.
       const passes = (i: number, margin: number) =>
-        measured.every(({ behind }) => {
-          const e = evaluate(ground, behind, FILL_STEPS[i]);
-          return Math.min(e.strong, e.muted) >= MIN_CONTRAST * margin;
-        });
+        measured.every(
+          ({ behind, current }) => choose(tokens, behind, effectiveAt(behind, i), current).ratio >= MIN_CONTRAST * margin,
+        );
       let needed = FILL_STEPS.length - 1;
       for (let i = 0; i < FILL_STEPS.length; i++) {
         if (passes(i, 1)) {
@@ -270,32 +298,43 @@ export function useAdaptiveNav(navRef: RefObject<HTMLElement | null>, glass: boo
           break;
         }
       }
-      // Step up immediately; step down only with margin (avoids flicker).
-      if (needed > stepIndex) stepIndex = needed;
-      else if (needed < stepIndex && passes(needed, DROP_MARGIN)) stepIndex = needed;
+      // Step up immediately, and also whenever the current step now fails (an on-
+      // token can read better on a thinner fill). Otherwise step down only with
+      // margin, which avoids flicker.
+      if (needed > stepIndex || !passes(stepIndex, 1) || passes(needed, DROP_MARGIN)) stepIndex = needed;
 
-      const share = glass ? FILL_STEPS[stepIndex] : 0;
-      nav.style.setProperty("--nav-glass-fill", `color-mix(in srgb, var(--ground) ${Math.round(share * 100)}%, transparent)`);
-      nav.dataset.navFill = String(share);
+      if (glass && stepIndex > 0) {
+        const percent = Math.round(FILL_STEPS[stepIndex] * 100);
+        nav.style.setProperty("--nav-glass-fill", `color-mix(in srgb, var(--ground) ${percent}%, transparent)`);
+      } else {
+        nav.style.removeProperty("--nav-glass-fill"); // back to the glass-fill token
+      }
+      nav.dataset.navFill = String(glass ? FILL_STEPS[stepIndex] : 0);
 
-      for (const { item, behind } of measured) {
-        const e = evaluate(ground, behind, FILL_STEPS[stepIndex]);
-        // keep the previous ink unless the other colour wins by a clear margin
-        const prev = lastInk.get(item);
-        let fg = e.fg;
-        if (prev && prev !== fg) {
-          const prevC = prev === DARK_TEXT ? e.cDark : e.cLight;
-          const otherC = prev === DARK_TEXT ? e.cLight : e.cDark;
-          if (otherC < prevC * 1.15) fg = prev;
-        }
-        lastInk.set(item, fg);
-        paint(item, fg);
-        item.dataset.navContrast = Math.min(e.strong, e.muted).toFixed(2);
+      for (const { item, behind, current } of measured) {
+        const { choice, ratio } = choose(tokens, behind, effectiveAt(behind, stepIndex), current, last.get(item));
+        last.set(item, choice);
+        if (choice === "theme") delete item.dataset.navInk;
+        else item.dataset.navInk = choice;
+        item.dataset.navContrast = ratio.toFixed(2);
       }
     };
 
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(run);
+    };
+
+    // Theme change: the class on <html> flips and this runs in the same task,
+    // so the new choices and fill are in place for the first painted frame.
+    let dark = document.documentElement.classList.contains("dark");
+    const onRootClass = () => {
+      const next = document.documentElement.classList.contains("dark");
+      if (next === dark) return;
+      dark = next;
+      stepIndex = 0;
+      last = new WeakMap();
+      if (frame) cancelAnimationFrame(frame);
+      run();
     };
 
     schedule();
@@ -304,7 +343,7 @@ export function useAdaptiveNav(navRef: RefObject<HTMLElement | null>, glass: boo
     window.addEventListener("resize", schedule);
     window.addEventListener("load", schedule);
     document.addEventListener("load", schedule, true); // image loads (capture)
-    const mo = new MutationObserver(schedule); // theme class on <html>
+    const mo = new MutationObserver(onRootClass);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const ro = new ResizeObserver(schedule);
     ro.observe(document.body);

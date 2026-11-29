@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useLayoutEffect, useState } from "react";
 import { Outlet, ScrollRestoration } from "react-router";
 
 import { Navbar } from "../Navbar/Navbar";
@@ -29,9 +29,26 @@ export function Layout() {
   // React's initial state never disagrees with the painted page.
   const [theme, setTheme] = useState<ThemeMode>(resolveInitialTheme);
 
-  // Keep the <html> class in sync whenever the state changes.
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === THEME_MODES.DARK);
+  // Keep the <html> class in sync whenever the state changes. The swap is atomic:
+  // transitions are off for the frame that changes theme, so no surface and its
+  // text ever pass through each other part-way (see .theme-switching).
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const dark = theme === THEME_MODES.DARK;
+    if (root.classList.contains("dark") === dark) return;
+
+    root.classList.add("theme-switching");
+    root.classList.toggle("dark", dark);
+
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => root.classList.remove("theme-switching"));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+      root.classList.remove("theme-switching");
+    };
   }, [theme]);
 
   function toggleTheme() {

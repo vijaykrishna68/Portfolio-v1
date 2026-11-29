@@ -53,7 +53,7 @@ export function HeroComposition({ className = "" }: { className?: string }) {
         <rect width={VIEW} height={VIEW} fill={`url(#${patternId})`} />
 
         {/* The monogram */}
-        <image href={markUrl} x="72" y="48" width={MARK} height={MARK} />
+        <image data-surface="dark" href={markUrl} x="72" y="48" width={MARK} height={MARK} />
 
         {/* Small tension block, no text, offset along the diagonal */}
         <rect x="312" y="312" width="96" height="96" rx={R} className="fill-tension" />
