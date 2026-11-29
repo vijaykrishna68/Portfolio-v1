@@ -469,6 +469,34 @@
 
 }
 
+/* Timeline rows: hover and keyboard focus fill the row with a splash colour, and
+   all of its text takes that colour's on- token. Unlayered so it wins over the
+   text utilities inside the row. Touch devices get no hover fill. */
+.splash-row-accent { --splash-fill: var(--accent); --splash-on: var(--on-accent); }
+.splash-row-tension { --splash-fill: var(--tension); --splash-on: var(--on-tension); }
+.splash-row-mint { --splash-fill: var(--mint); --splash-on: var(--on-mint); }
+.splash-row-lit { --splash-fill: var(--lit); --splash-on: var(--on-lit); }
+
+@media (hover: hover) {
+  .splash-row:hover {
+    background-color: var(--splash-fill);
+  }
+  .splash-row:hover,
+  .splash-row:hover * {
+    color: var(--splash-on);
+    border-color: var(--splash-on);
+  }
+}
+
+.splash-row:focus-visible {
+  background-color: var(--splash-fill);
+}
+.splash-row:focus-visible,
+.splash-row:focus-visible * {
+  color: var(--splash-on);
+  border-color: var(--splash-on);
+}
+
 /* Theme change (Layout.tsx): everything swaps in one frame. Unlayered so it wins
    over transition utilities. --glyph-fill-ms reaches inside the sprite's <use>. */
 .theme-switching {

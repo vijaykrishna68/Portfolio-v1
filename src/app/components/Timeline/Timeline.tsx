@@ -35,6 +35,7 @@ export function Timeline() {
                   <Reveal key={index} delay={index * 60}>
                     <TimelineItem
                       item={item}
+                      index={index}
                       isOpen={isOpen}
                       onToggle={() => setOpen(isOpen ? null : index)}
                     />

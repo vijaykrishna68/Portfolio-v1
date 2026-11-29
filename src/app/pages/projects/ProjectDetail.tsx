@@ -3,11 +3,13 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 import { ButtonLink } from "../../components/shared/Button";
 import { Container } from "../../components/shared/Container";
+import { Keycap } from "../../components/shared/Keycap";
 import { Label } from "../../components/shared/Label";
 import { Outcome } from "../../components/SelectedWork/ProjectCard";
 import { getProjectBySlug, getProjects } from "../../lib/content";
 import { MDX_COMPONENTS } from "../../lib/mdx/components";
 import { INTERACTION } from "../../lib/interaction";
+import { projectSplash } from "../../lib/splash";
 import { usePageTitle } from "../../hooks/usePageTitle";
 
 export default function ProjectDetail() {
@@ -46,11 +48,10 @@ export default function ProjectDetail() {
         <Container>
           <div className="max-w-3xl">
             <div className="flex items-center gap-3 mb-8">
-              <span
-                className="text-label text-accent tracking-widest uppercase font-mono"
-              >
+              {/* The project in view: the one lit key on this page. */}
+              <Keycap splash={projectSplash(project.slug)} lit>
                 {project.displayIndex}
-              </span>
+              </Keycap>
               <div className="w-6 h-px bg-hairline" />
               <span
                 className="text-label text-muted-foreground tracking-wider font-mono"
@@ -109,7 +110,7 @@ export default function ProjectDetail() {
       <section className="py-10 border-b border-hairline">
         <Container>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-3xl">
-            <div>
+            <div className={`pl-4 border-l-[length:var(--stroke-slab)] ${projectSplash(project.slug).rule}`}>
               <Label className="block mb-1.5">Engineering Challenge</Label>
               <p className="text-caption text-ink-muted">{project.challenge}</p>
             </div>
@@ -192,8 +193,9 @@ export default function ProjectDetail() {
               </p>
               <Link
                 to={`/projects/${next.slug}`}
-                className={`group inline-flex items-center gap-2 text-foreground hover:text-accent ${INTERACTION.color} font-display`}
+                className={`group inline-flex items-center gap-3 text-foreground hover:text-accent ${INTERACTION.color} font-display`}
               >
+                <Keycap splash={projectSplash(next.slug)} />
                 <span className="text-2xl">{next.title}</span>
                 <ArrowUpRight
                   size={18}

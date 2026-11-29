@@ -5,10 +5,12 @@ import { SectionLabel } from "../../components/shared/SectionLabel";
 import { getProjects } from "../../lib/content";
 import { ProjectCard } from "../../components/SelectedWork/ProjectCard";
 import { usePageTitle } from "../../hooks/usePageTitle";
+import { useLitItem } from "../../hooks/useLitItem";
 
 export default function ProjectsIndex() {
   usePageTitle("Projects");
   const projects = getProjects();
+  const [lit, bindLight] = useLitItem(projects[0]?.slug);
 
   return (
     <section className="pt-36 pb-24 border-t border-hairline">
@@ -27,8 +29,8 @@ export default function ProjectsIndex() {
         ) : (
           <div className="space-y-6">
             {projects.map((project, index) => (
-              <Link key={project.slug} to={`/projects/${project.slug}`} className="block">
-                <ProjectCard project={project} isLast={index === projects.length - 1} />
+              <Link key={project.slug} to={`/projects/${project.slug}`} className="block" {...bindLight(project.slug)}>
+                <ProjectCard project={project} isLast={index === projects.length - 1} lit={lit === project.slug} />
               </Link>
             ))}
           </div>

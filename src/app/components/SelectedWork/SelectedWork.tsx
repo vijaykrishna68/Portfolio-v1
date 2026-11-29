@@ -5,11 +5,13 @@ import { Container } from "../shared/Container";
 import { Reveal } from "../shared/Reveal";
 import { SectionLabel } from "../shared/SectionLabel";
 import { getFeaturedProjects } from "../../lib/content";
+import { useLitItem } from "../../hooks/useLitItem";
 
 import { ProjectCard } from "./ProjectCard";
 
 export function SelectedWork() {
   const [primary, ...rest] = getFeaturedProjects();
+  const [lit, bindLight] = useLitItem(primary?.slug);
 
   return (
     <section id="work" className="py-36 border-t border-hairline">
@@ -34,8 +36,8 @@ export function SelectedWork() {
 
         {primary && (
           <Reveal>
-            <Link to={`/projects/${primary.slug}`} className="block">
-              <ProjectCard project={primary} variant="dominant" />
+            <Link to={`/projects/${primary.slug}`} className="block" {...bindLight(primary.slug)}>
+              <ProjectCard project={primary} variant="dominant" lit={lit === primary.slug} />
             </Link>
           </Reveal>
         )}
@@ -43,8 +45,8 @@ export function SelectedWork() {
         {rest.length > 0 && (
           <Reveal delay={100} className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             {rest.map((project) => (
-              <Link key={project.slug} to={`/projects/${project.slug}`} className="block h-full">
-                <ProjectCard project={project} variant="compact" />
+              <Link key={project.slug} to={`/projects/${project.slug}`} className="block h-full" {...bindLight(project.slug)}>
+                <ProjectCard project={project} variant="compact" lit={lit === project.slug} />
               </Link>
             ))}
           </Reveal>
