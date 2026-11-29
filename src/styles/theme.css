@@ -1,8 +1,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ==========================================================================
-   Earned Light (v1) design tokens. Source of truth: the Earned Light brand
-   sheet (tokens.json). Light values live on :root (and .light), dark values on .dark.
+   Earned Light (v2) design tokens. Source of truth: the Earned Light kit
+   (tokens.json). Light values live on :root (and .light), dark values on .dark.
    The shadcn-style semantic names (--background, --foreground, --border, ...)
    are kept and pointed at the brand tokens so existing components restyle
    without edits.
@@ -19,24 +19,28 @@
   --font-sans: var(--font-text);
 
   /* ---- Brand colour tokens (light) ---- */
-  --ground: #E9E6DA;
-  --panel: #F2F0E7;
-  --stone: #D8CDB6;
-  --ink: #20272A;
-  --ink-muted: #4A5456;
-  --line: #20272A;
-  --hairline: #A9AEAB;
-  --slab: #20272A;
-  --on-slab: #E9E6DA;
-  --accent: #2F6557;
-  --on-accent: #E9E6DA;
-  --tension: #A64B2A;
-  --on-tension: #E9E6DA;
-  --lit: #FFB400;
-  --on-lit: #20272A;
-  --mist: #CAD8CC;
-  --wash: #EBD3C5;
-  --aluminium: #A9AEAB;
+  --ground: #F5F4F0;
+  --panel: #FCFBF9;
+  --stone: #C4C7CC;
+  --ink: #1E2124;
+  --ink-muted: #4D535A;
+  --line: #1E2124;
+  --hairline: #C9CBCF;
+  --slab: #1E2124;
+  --on-slab: #F5F4F0;
+  --accent: #2B5FB0;
+  --on-accent: #FCFBF9;
+  --tension: #F0605D;
+  --tension-text: #C23A3A;
+  --on-tension: #1E2124;
+  --mint: #5BBE95;
+  --on-mint: #1E2124;
+  --lit: #F6CF2B;
+  --on-lit: #1E2124;
+  --mist: #DCE5F4;
+  --wash: #FBDCDA;
+  --glass-fill: rgba(245,244,240,0.40);
+  --glass-edge: rgba(128,134,142,0.35);
 
   /* ---- Spacing, shape, stroke ---- */
   --space-1: 4px;
@@ -51,14 +55,11 @@
   --stroke-slab: 1.5px;
   --radius: var(--radius-slab);
 
-  /* ---- Smoky glass for tool-wall labels (tinted, bone text) ---- */
-  --glass-fill: rgba(32, 39, 42, 0.70);
-  --glass-blur: 14px;
+  /* ---- Glass (tokens.json "glass"): nav and tool-wall labels ---- */
+  --glass-blur: 18px;
   --glass-saturate: 120%;
-  --glass-edge: rgba(233, 230, 218, 0.30);
-  --scrim: rgba(32, 39, 42, 0.75); /* slate, for the Playground photo scrim (75%: lowest value giving bone text 4.5:1 over the brightest photo) */
-  --glass-ink: #E9E6DA; /* text on the tool-wall label glass is always bone */
-  --glass-solid: #20272A; /* opaque fallback for the labels: slate (light) */
+  --scrim: rgba(30, 33, 36, 0.75); /* near-black, for the Playground photo scrim (75% keeps --glass-ink above 4.5:1 over a white photo) */
+  --glass-ink: #F5F4F0; /* text over the photo scrim: light in both themes */
 
 
   /* Type scale — values extracted verbatim from existing inline clamp()
@@ -71,27 +72,28 @@
 }
 
 .dark {
-  --ground: #1A2023;
-  --panel: #242C30;
-  --stone: #3B3A32;
-  --ink: #E9E6DA;
-  --ink-muted: #A9AEAB;
-  --line: #A9AEAB;
-  --hairline: #3F484C;
-  --slab: #E9E6DA;
-  --on-slab: #20272A;
-  --accent: #79BBA6;
-  --on-accent: #1A2023;
-  --tension: #E48A63;
-  --on-tension: #1A2023;
-  --lit: #FFB400;
-  --on-lit: #20272A;
-  --mist: #2B3A35;
-  --wash: #3E2E27;
-  --aluminium: #A9AEAB;
-
-  --glass-fill: rgba(233, 230, 218, 0.12);
-  --glass-solid: var(--panel); /* opaque fallback in dark */
+  --ground: #1B1D21;
+  --panel: #25282D;
+  --stone: #3A3E45;
+  --ink: #F1F0EC;
+  --ink-muted: #A4A9B0;
+  --line: #A4A9B0;
+  --hairline: #3A3E45;
+  --slab: #F1F0EC;
+  --on-slab: #1E2124;
+  --accent: #7FA6E8;
+  --on-accent: #1B1D21;
+  --tension: #F2827E;
+  --tension-text: #F2827E;
+  --on-tension: #1E2124;
+  --mint: #6CCBA3;
+  --on-mint: #1E2124;
+  --lit: #F6CF2B;
+  --on-lit: #1E2124;
+  --mist: #26324A;
+  --wash: #4A2C2D;
+  --glass-fill: rgba(27,29,33,0.40);
+  --glass-edge: rgba(128,134,142,0.45);
 }
 
 /* Aliases are declared on :root and .dark so a nested .dark or .light scope
@@ -99,10 +101,11 @@
 :root,
 .light,
 .dark {
-  /* ---- Clear nav glass: the theme's ground at 40% (adaptive up to 77%), 18px blur ---- */
-  --nav-glass-fill: color-mix(in srgb, var(--ground) 40%, transparent); /* base step; useAdaptiveNav raises it to 55/66/77% only when needed */
-  --nav-glass-blur: 18px;
-  --nav-glass-saturate: 120%;
+  /* ---- Clear nav glass: the themed glass-fill (ground at 40%), 18px blur ---- */
+  --nav-glass-fill: var(--glass-fill); /* base step; useAdaptiveNav raises it to 55/66/77% only when needed */
+  --nav-glass-blur: var(--glass-blur);
+  --nav-glass-saturate: var(--glass-saturate);
+  --glass-solid: var(--panel); /* opaque fallback for the tool-wall labels */
 
   /* ---- Semantic aliases used by existing components ---- */
   --background: var(--ground);
@@ -123,7 +126,7 @@
   --border: var(--line);
   --input: var(--hairline);
   --input-background: var(--panel);
-  --switch-background: var(--aluminium);
+  --switch-background: var(--stone);
   --font-weight-medium: 500;
   --font-weight-normal: 400;
   --ring: var(--accent);
@@ -182,12 +185,14 @@
   --color-on-slab: var(--on-slab);
   --color-on-accent: var(--on-accent);
   --color-tension: var(--tension);
+  --color-tension-text: var(--tension-text);
   --color-on-tension: var(--on-tension);
+  --color-mint: var(--mint);
+  --color-on-mint: var(--on-mint);
   --color-lit: var(--lit);
   --color-on-lit: var(--on-lit);
   --color-mist: var(--mist);
   --color-wash: var(--wash);
-  --color-aluminium: var(--aluminium);
 
   /* Existing helper colours */
   --color-surface-elevated: var(--surface-elevated);
@@ -235,7 +240,7 @@
   --text-specimen: 120px;
   --text-specimen--line-height: 0.9;
 
-  /* Text on glass and on image overlays is always bone. */
+  /* Text on image overlays (the Playground scrim) is always light. */
   --color-glass-ink: var(--glass-ink);
 }
 
@@ -348,7 +353,7 @@
     -webkit-backdrop-filter: blur(var(--nav-glass-blur)) saturate(var(--nav-glass-saturate));
     backdrop-filter: blur(var(--nav-glass-blur)) saturate(var(--nav-glass-saturate));
     border-bottom: 1px solid var(--glass-edge);
-    box-shadow: inset 0 1px 0 rgba(233, 230, 218, 0.18);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-ink) 18%, transparent);
   }
 
   /* Smooth the adaptive colour change (200ms); none under reduced motion. */
@@ -370,12 +375,12 @@
   }
 
   .glass-label {
-    color: var(--glass-ink);
+    color: var(--ink);
     background: var(--glass-fill);
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     border: 1px solid var(--glass-edge);
-    box-shadow: inset 0 1px 0 rgba(233, 230, 218, 0.18);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-ink) 18%, transparent);
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -430,8 +435,8 @@
     }
   }
 
-  /* Playground photo scrim: the one gradient in the system. A slate scrim at 75%
-     sits under the title text so bone text has a known ground. */
+  /* Playground photo scrim: the one gradient in the system. A near-black scrim at 75%
+     sits under the title text so light text has a known ground. */
   .playground-scrim {
     background: linear-gradient(to top, var(--scrim) 0%, var(--scrim) 45%, transparent 100%);
   }
